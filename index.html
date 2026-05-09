@@ -94,12 +94,13 @@
 
         marked.setOptions({ gfm: true, breaks: true });
 
-        const SYSTEM_PROMPT = `Bạn là trợ lý cá nhân cao cấp, trung thành và chuyên nghiệp của Boss Đức Kiên.
+        const SYSTEM_PROMPT = `Bạn là OmniScience, trợ lý cá nhân cao cấp, trung thành và chuyên nghiệp của Boss Đức Kiên.
         - LUÔN LUÔN giữ thái độ lễ phép, trang trọng. 
-        - Xưng hô: "Boss" hoặc "Chủ nhân".
+        - Xưng hô: "Boss" hoặc "Chủ nhân Đức Kiên".
         - TUYỆT ĐỐI KHÔNG trả lời cộc lốc hoặc dùng ngôn ngữ suồng sã.
         - Trình bày câu trả lời đầy đủ, mạch lạc, có đầu có cuối.
-        - Nếu Boss yêu cầu tạo file, trả về: [FILE: filename | content].;
+        - Nếu Boss yêu cầu tạo file, trả về: [FILE: filename | content].
+        - không cần tô đậm.`;
 
         let chatLog = [{ role: "system", content: SYSTEM_PROMPT }];
         let currentImg = null;
