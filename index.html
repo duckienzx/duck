@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OmniScience Core | Boss Đức Kiên</title>
+    
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;600;700&display=swap');
+        body { background-color: #040404; color: #e0e0e0; font-family: 'Plus Jakarta Sans', sans-serif; height: 100vh; overflow: hidden; margin: 0; }
+        
+        .glass-container { background: rgba(8, 8, 8, 0.98); backdrop-filter: blur(50px); border: 1px solid rgba(255,255,255,0.03); }
+        .chat-scroll { height: calc(100vh - 180px); scrollbar-width: none; }
+        .chat-scroll::-webkit-scrollbar { display: none; }
+
+        strong, b { color: #ffffff !important; font-weight: 700 !important; }
+
+        .bubble-boss { background: linear-gradient(135deg, #1e1b4b, #281a63); border: 1px solid rgba(99, 102, 241, 0.2); border-radius: 24px; border-top-right-radius: 4px; }
+        .bubble-ai { background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.05); border-radius: 24px; border-top-left-radius: 4px; }
+
+        #thinking-box {
+            position: absolute; bottom: 110px; left: 50%; transform: translateX(-50%);
+            background: rgba(10, 10, 10, 0.95); border: 1px solid #4f46e5;
+            padding: 10px 24px; border-radius: 100px; display: none; align-items: center; gap: 12px;
+            box-shadow: 0 0 30px rgba(79, 70, 229, 0.15); z-index: 1000;
+        }
+
+        .dot-pulse { width: 5px; height: 5px; background: #6366f1; border-radius: 50%; animation: pulse 1.2s infinite ease-in-out; }
+        @keyframes pulse { 0%, 100% { opacity: 0.3; transform: scale(0.8); } 50% { opacity: 1; transform: scale(1.1); } }
+
+        .artifact-card {
+            background: #0d0d0d;
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 20px;
+            margin-top: 15px;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        @keyframes fadeInUp { from { opacity: 0; transform: translateY(15px); } to { opacity: 1; transform: translateY(0); } }
+        .msg-in { animation: fadeInUp 0.4s ease-out forwards; }
+    </style>
+</head>
+<body class="flex items-center justify-center p-4">
+
+    <div class="w-full max-w-5xl h-full glass-container rounded-[36px] flex flex-col overflow-hidden relative shadow-2xl border border-white/5">
+        
+        <div class="px-10 py-5 border-b border-white/5 flex justify-between items-center bg-black/40">
+            <div class="flex items-center gap-3">
+                <div class="w-2.5 h-2.5 bg-indigo-500 rounded-full shadow-[0_0_20px_#6366f1]"></div>
+                <h1 class="text-[10px] font-bold tracking-[0.5em] uppercase text-white/50">OmniScience <span class="text-indigo-400">Core</span></h1>
+            </div>
+            <div class="text-[10px] tracking-widest opacity-40 uppercase">Owner: <span class="text-white font-bold">Boss Đức Kiên</span></div>
+        </div>
+
+        <div id="chat-box" class="chat-scroll overflow-y-auto px-10 py-8 space-y-8">
+            <!-- Tin nhắn chào mừng mới -->
+            <div class="flex flex-col items-start gap-2 msg-in">
+                <span class="text-[9px] font-bold opacity-30 uppercase mx-4 tracking-widest">Intelligence System</span>
+                <div class="ai-bubble p-6 max-w-[85%] shadow-xl">
+                    <p class="text-[15px] leading-relaxed">Xin kính chào chủ nhân **Đức Kiên**. <br><br>Tôi là trợ lý OmniScience, rất hân hạnh được phục vụ Boss. Mọi yêu cầu về **phân tích dữ liệu**, **giải quyết bài tập** hay **soạn thảo văn bản** của Boss đều sẽ được tôi thực hiện với sự cẩn trọng cao nhất. <br><br>Xin mời Boss ra lệnh.</p>
+                </div>
+            </div>
+        </div>
+
+        <div id="thinking-box">
+            <div class="flex gap-1"><div class="dot-pulse"></div><div class="dot-pulse" style="animation-delay:0.2s"></div><div class="dot-pulse" style="animation-delay:0.4s"></div></div>
+            <span id="think-text" class="text-[9px] font-bold uppercase tracking-[0.2em] text-indigo-400">Đang thực hiện...</span>
+        </div>
+
+        <div class="p-8 bg-black/20 border-t border-white/5 relative">
+            <div class="max-w-4xl mx-auto flex items-center gap-4 bg-white/[0.02] p-2 rounded-2xl border border-white/10 focus-within:border-indigo-500/40 transition-all">
+                <label class="p-4 hover:bg-white/5 rounded-xl cursor-pointer opacity-30 hover:opacity-100 transition">
+                    <i class="fa-solid fa-paperclip text-lg"></i>
+                    <input type="file" id="file-in" class="hidden" accept="image/*" onchange="preview(event)">
+                </label>
+                <input type="text" id="user-input" class="flex-1 bg-transparent border-none outline-none text-[16px] py-2" placeholder="Boss hãy giao phó nhiệm vụ cho tôi tại đây...">
+                <button onclick="handle()" class="bg-indigo-600 text-white w-14 h-11 rounded-xl flex items-center justify-center hover:bg-indigo-500 transition shadow-lg">
+                    <i class="fa-solid fa-arrow-up text-sm"></i>
+                </button>
+            </div>
+            <div id="pre-box" class="mt-4 px-6 hidden">
+                <img id="pre-src" src="" class="h-16 w-16 object-cover rounded-xl border border-indigo-500/20 shadow-2xl">
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_KEY = "sk-0ef6f18515d5441e05103da5c601da56f01c51f1980756380685a20b3a387736";
+        const API_URL = "https://api.orimise.com/v1/chat/completions";
+
+        marked.setOptions({ gfm: true, breaks: true });
+
+        const SYSTEM_PROMPT = `Bạn là trợ lý cá nhân cao cấp, trung thành và chuyên nghiệp của Boss Đức Kiên.
+        - LUÔN LUÔN giữ thái độ lễ phép, trang trọng. 
+        - Xưng hô: "Boss" hoặc "Chủ nhân".
+        - TUYỆT ĐỐI KHÔNG trả lời cộc lốc hoặc dùng ngôn ngữ suồng sã.
+        - Trình bày câu trả lời đầy đủ, mạch lạc, có đầu có cuối.
+        - Nếu Boss yêu cầu tạo file, trả về: [FILE: filename | content].;
+
+        let chatLog = [{ role: "system", content: SYSTEM_PROMPT }];
+        let currentImg = null;
+
+        function preview(e) {
+            const r = new FileReader();
+            r.onload = (ev) => { currentImg = ev.target.result; document.getElementById('pre-src').src = currentImg; document.getElementById('pre-box').classList.remove('hidden'); };
+            r.readAsDataURL(e.target.files[0]);
+        }
+
+        async function handle() {
+            const input = document.getElementById('user-input');
+            const val = input.value.trim();
+            if(!val && !currentImg) return;
+
+            addBubble('user', val, currentImg);
+            input.value = "";
+            document.getElementById('pre-box').classList.add('hidden');
+            showThink(true);
+
+            let content = [{ type: "text", text: val }];
+            if(currentImg) content.push({ type: "image_url", image_url: { url: currentImg } });
+            chatLog.push({ role: "user", content: content });
+            currentImg = null;
+
+            try {
+                const response = await fetch(API_URL, {
+                    method: 'POST',
+                    headers: { 'Authorization': `Bearer ${API_KEY}`, 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ model: "gpt-5.5", messages: chatLog, max_tokens: 3000 })
+                });
+                const data = await response.json();
+                const reply = data.choices[0].message.content;
+                showThink(false);
+                processReply(reply);
+                chatLog.push({ role: "assistant", content: reply });
+            } catch (e) { showThink(false); addBubble('ai', "Thưa Boss, hệ thống đang gặp chút sự cố kết nối. Mong Boss thông cảm."); }
+        }
+
+        function showThink(show) {
+            const box = document.getElementById('thinking-box');
+            box.style.display = show ? 'flex' : 'none';
+        }
+
+        function processReply(text) {
+            if (text.includes("[FILE:")) {
+                const m = text.match(/\[FILE:\s*(.*?)\s*\|\s*([\s\S]*?)\]/);
+                if (m) {
+                    addBubble('ai', text.replace(/\[FILE:[\s\S]*?\]/, "Dạ thưa Boss, tài liệu Boss yêu cầu đã được tôi chuẩn bị xong ở bên dưới:"));
+                    createFileCard(m[1], m[2]); return;
+                }
+            }
+            addBubble('ai', text);
+        }
+
+        function addBubble(role, text, img = null) {
+            const box = document.getElementById('chat-box');
+            const div = document.createElement('div');
+            div.className = `flex flex-col gap-2 msg-in ${role === 'user' ? 'items-end' : 'items-start'}`;
+            div.innerHTML = `
+                <span class="text-[9px] font-bold opacity-30 uppercase mx-4 tracking-widest">${role === 'user' ? 'Boss Đức Kiên' : 'Intelligence System'}</span>
+                <div class="${role === 'user' ? 'bubble-boss' : 'bubble-ai'} p-6 max-w-[85%] shadow-xl">
+                    ${img ? `<img src="${img}" class="max-w-full rounded-2xl mb-4 border border-white/10 shadow-2xl">` : ''}
+                    <div class="text-[15px] leading-relaxed">${marked.parse(text)}</div>
+                </div>
+            `;
+            box.appendChild(div);
+            box.scrollTo({ top: box.scrollHeight, behavior: 'smooth' });
+        }
+
+        function createFileCard(n, c) {
+            const box = document.getElementById('chat-box');
+            const card = document.createElement('div');
+            card.className = "artifact-card p-6 flex items-center justify-between w-full max-w-md border-l-4 border-indigo-500 shadow-2xl msg-in";
+            card.innerHTML = `
+                <div class="flex items-center gap-5">
+                    <div class="w-12 h-12 bg-indigo-500/10 rounded-xl flex items-center justify-center text-indigo-400"><i class="fa-solid fa-file-contract text-2xl"></i></div>
+                    <div><h4 class="text-sm font-bold text-white">${n}</h4><p class="text-[10px] opacity-40 uppercase">Tài liệu của Boss</p></div>
+                </div>
+                <button onclick="downloadFile('${n}', \`${c}\`)" class="bg-white text-black w-10 h-10 rounded-full flex items-center justify-center hover:bg-indigo-500 hover:text-white transition"><i class="fa-solid fa-download"></i></button>`;
+            box.appendChild(card);
+            box.scrollTo({ top: box.scrollHeight, behavior: 'smooth' });
+        }
+
+        function downloadFile(n, c) {
+            const b = new Blob([c], { type: 'application/msword' });
+            const u = URL.createObjectURL(b);
+            const a = document.createElement('a'); a.href = u; a.download = n; a.click();
+        }
+
+        document.getElementById('user-input').addEventListener('keypress', (e) => { if(e.key === 'Enter') handle(); });
+    </script>
+</body>
+</html>
